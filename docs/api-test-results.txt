@@ -1,0 +1,20 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> relaydesk@0.1.0 test
+> node --test test/api.test.mjs
+
+✔ health and protected admin routes (428.385496ms)
+✔ admin login, dashboard and seeded knowledge (70.883381ms)
+✔ article create, read, validation and edit (11.103406ms)
+✔ public widget retrieves grounded answer and safe no-match response (9.732801ms)
+✔ lead submission validates input, persists and updates status (12.150028ms)
+✔ CSV export neutralizes formulas; dashboard tracks inquiries (4.103269ms)
+✔ cross-origin admin mutation rejected, article deletion and logout (9.501909ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 738.444096
