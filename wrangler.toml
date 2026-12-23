@@ -1,0 +1,13 @@
+name = "relaydesk"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+[[d1_databases]]
+binding = "DB"
+database_name = "relaydesk"
+# Replace the placeholder with the ID returned by `wrangler d1 create relaydesk`.
+database_id = "00000000-0000-0000-0000-000000000000"

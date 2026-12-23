@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+const base=process.env.WORKER_URL||'http://127.0.0.1:8787';
+const password=process.env.WORKER_TEST_PASSWORD;
+if(!password)throw Error('Set WORKER_TEST_PASSWORD for a disposable test database.');
+let cookie;
+async function call(path,method='GET',data,authorized=true,headers={}){const r=await fetch(base+path,{method,headers:{...(authorized&&cookie?{Cookie:cookie}:{}),...(data?{'Content-Type':'application/json'}:{}),...headers},body:data?JSON.stringify(data):undefined});return {status:r.status,headers:r.headers,body:(r.headers.get('content-type')||'').includes('json')?await r.json():await r.text()};}
+assert.equal((await call('/api/health')).status,200);
+assert.equal((await call('/landing')).status,200);
+assert.ok((await call('/sitemap.xml')).body.includes('/landing'));
+assert.equal((await call('/api/articles')).status,401);
+assert.equal((await call('/api/login','POST',{password:'wrong'})).status,401);
+assert.equal((await call('/api/login','POST',{password},false,{Origin:'https://example.com'})).status,403);
+let login=await call('/api/login','POST',{password});assert.equal(login.status,200);cookie=login.headers.get('set-cookie').split(';')[0];
+const marker='SmokeCheck'+Date.now();
+let r=await call('/api/articles','POST',{title:marker,body:'Disposable test answer.',tags:marker});assert.equal(r.status,201);const id=r.body.id;
+assert.equal((await call('/api/ask','POST',{question:marker},false)).body.answer,'Disposable test answer.');
+assert.equal((await call('/api/ask','POST',{question:'unrelated telescopes'},false)).body.matched,false);
+r=await call('/api/articles/'+id,'PUT',{title:marker,body:'Updated answer.',tags:marker});assert.equal(r.status,200);
+assert.equal((await call('/api/ask','POST',{question:marker},false)).body.answer,'Updated answer.');
+assert.equal((await call('/api/contact','POST',{name:'Test Customer',email:'test@example.com',message:'=1+1'},false)).status,201);
+const lead=(await call('/api/leads')).body[0];assert.equal((await call('/api/leads/'+lead.id,'PUT',{status:'Resolved'})).status,200);
+assert.ok((await call('/api/leads.csv')).body.includes("'=1+1"));
+assert.ok((await call('/api/dashboard')).body.articles>0);
+assert.equal((await call('/api/articles/'+id,'DELETE',undefined,true,{Origin:'https://example.com'})).status,403);
+assert.equal((await call('/api/articles/'+id,'DELETE')).status,200);
+assert.equal((await call('/api/logout','POST',{})).status,200);
+assert.equal((await call('/api/session')).status,401);
+console.log('D1 Worker smoke flow passed: assets, sitemap, auth, CRUD, matching, inquiries, CSV, analytics, origin enforcement, logout.');

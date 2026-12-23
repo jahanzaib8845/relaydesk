@@ -13,3 +13,13 @@ test('public widget retrieves grounded answer and safe no-match response',async(
 test('lead submission validates input, persists and updates status',async()=>{assert.equal((await call('/api/contact','POST',{name:'A',email:'bad',message:'Hello'},false)).status,400);const r=await call('/api/contact','POST',{name:'Example Customer',email:'customer@example.com',message:'=1+1'},false);assert.equal(r.status,201);leadId=r.body.id;assert.equal((await call('/api/leads', 'GET',null,false)).status,401);assert.equal((await call('/api/leads/'+leadId,'PUT',{status:'Invalid'})).status,400);assert.equal((await call('/api/leads/'+leadId,'PUT',{status:'Resolved'})).status,200);assert.equal((await call('/api/leads')).body[0].status,'Resolved');});
 test('CSV export neutralizes formulas; dashboard tracks inquiries',async()=>{assert.ok((await call('/api/leads.csv')).body.includes("'=1+1"));const d=(await call('/api/dashboard')).body;assert.equal(d.leads,1);assert.equal(d.questions,2);assert.equal(d.matched,1);});
 test('cross-origin admin mutation rejected, article deletion and logout',async()=>{assert.equal((await fetch(base+'/api/articles/'+id,{method:'DELETE',headers:{Cookie:cookie,Origin:'https://evil.example'}})).status,403);assert.equal((await call('/api/articles/'+id,'DELETE')).status,200);assert.equal((await call('/api/articles/'+id,'DELETE')).status,404);assert.equal((await call('/api/logout','POST',{})).status,200);assert.equal((await call('/api/dashboard')).status,401);});
+test('bad JSON, excessive body, explicit cross-origin login and unknown routes',async()=>{
+ const raw=(body,headers={})=>fetch(base+'/api/ask',{method:'POST',body,headers:{'Content-Type':'application/json',...headers}});
+ assert.equal((await raw('{broken')).status,400);
+ assert.equal((await raw('[]')).status,400);
+ assert.equal((await raw(JSON.stringify({question:'x'.repeat(40000)}))).status,413);
+ assert.equal((await fetch(base+'/api/login',{method:'POST',headers:{Origin:'https://evil.example'},body:JSON.stringify({password})})).status,403);
+ assert.equal((await call('/missing')).status,404);
+ assert.equal((await call('/api/health')).status,200);
+});
+test('login throttling after repeated attempts',async()=>{let r;for(let i=0;i<10;i++)r=await call('/api/login','POST',{password:'incorrect'});assert.equal(r.status,429);});

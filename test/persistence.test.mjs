@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const password='  test-password-8793  ';
+async function start(db){const child=spawn(process.execPath,['server.mjs'],{env:{...process.env,PORT:'0',HOST:'127.0.0.1',DB_PATH:db,ADMIN_PASSWORD:password,SEED_DEMO:'0'}});const url=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Startup timeout')),5000);child.stdout.on('data',d=>{const m=String(d).match(/http:\/\/127\.0\.0\.1:(\d+)/);if(m){clearTimeout(timer);resolve('http://127.0.0.1:'+m[1]);}});child.on('exit',code=>reject(Error('Exited '+code)));});return {child,url};}
+async function stop(child){await new Promise(resolve=>{child.once('exit',resolve);child.kill();});}
+async function login(url){const r=await fetch(url+'/api/login',{method:'POST',body:JSON.stringify({password})});assert.equal(r.status,200);return r.headers.get('set-cookie').split(';')[0];}
+test('SQLite articles and leads survive restart; passwords preserve spaces; sessions expire on restart',async()=>{const dir=await mkdtemp(join(tmpdir(),'relaydesk-'));let server;try{server=await start(join(dir,'db.sqlite'));let cookie=await login(server.url);assert.equal((await fetch(server.url+'/api/articles',{method:'POST',headers:{Cookie:cookie},body:JSON.stringify({title:'Persistence',body:'Test answer',tags:'persist'})})).status,201);assert.equal((await fetch(server.url+'/api/contact',{method:'POST',body:JSON.stringify({name:'Sample',email:'sample@example.com',message:'Test inquiry'})})).status,201);await stop(server.child);server=await start(join(dir,'db.sqlite'));assert.equal((await fetch(server.url+'/api/articles',{headers:{Cookie:cookie}})).status,401);cookie=await login(server.url);assert.equal((await (await fetch(server.url+'/api/articles',{headers:{Cookie:cookie}})).json())[0].title,'Persistence');assert.equal((await (await fetch(server.url+'/api/leads',{headers:{Cookie:cookie}})).json())[0].name,'Sample');}finally{if(server?.child.exitCode===null)await stop(server.child);await rm(dir,{recursive:true,force:true});}});

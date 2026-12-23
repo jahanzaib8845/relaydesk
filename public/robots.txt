@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /landing
+Disallow: /api/
+Disallow: /widget

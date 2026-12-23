@@ -21,7 +21,7 @@ async function load(next){
  try{
   if(view==='overview'){
    const d=await api('/api/dashboard');if(view!==next)return;
-   const metrics=[['Knowledge articles',d.articles,'Available to customers'],['Questions answered',d.questions,'Total widget queries'],['Match rate',d.questions?Math.round(d.matched/d.questions*100)+'%':'—','Found in knowledge base'],['New leads',d.newLeads,'Waiting for a response']];
+   const metrics=[['Knowledge articles',d.articles,'Available to customers'],['Questions received',d.questions,'Total widget queries'],['Match rate',d.questions?Math.round(d.matched/d.questions*100)+'%':'—','Found in knowledge base'],['New leads',d.newLeads,'Waiting for a response']];
    $('content').innerHTML='<div class="hero"><div><h2>Make helpful answers easier to find.</h2><p>Keep your knowledge base up to date and track the questions and inquiries coming from your website.</p></div><button class="secondary" id="preview">Preview widget</button></div><div class="metrics">'+metrics.map(m=>'<div class="metric"><div class="muted">'+m[0]+'</div><div class="value">'+m[1]+'</div><div class="small muted">'+m[2]+'</div></div>').join('')+'</div><div class="panel"><div class="section-head"><h2>Recent inquiries</h2><button id="all-leads" class="secondary">View inbox</button></div>'+table(d.recent)+'</div>';
    $('preview').onclick=()=>load('widget');$('all-leads').onclick=()=>load('inbox');
   }else if(view==='knowledge'){
