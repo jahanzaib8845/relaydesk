@@ -2,7 +2,7 @@
 
 RelayDesk is a self-hosted customer-support workspace for small businesses and web agencies. Build a searchable help center, answer common questions through an embeddable website widget, and organize customer inquiries in one inbox.
 
-## Release 0.2.0 — tested preview
+## Release 0.2.1 — tested preview
 
 **[Watch the 32-second product walkthrough](docs/relaydesk-demo.mp4)** — recorded from the running application with fictional customer data.
 
@@ -14,7 +14,7 @@ RelayDesk is a self-hosted customer-support workspace for small businesses and w
 - Keyword-based answers drawn from the published knowledge base, with source titles
 - Embeddable support launcher and customer contact form
 - Lead inbox, status tracking and CSV export
-- Responsive layouts, local SQLite and Cloudflare Workers/D1 persistence
+- Responsive layouts, local SQLite, Cloudflare Workers/D1 and Netlify/PostgreSQL persistence
 - Product landing page at `/landing`, search metadata, robots and sitemap
 
 ### Run locally
@@ -52,9 +52,20 @@ This edition uses a D1 database for persistent articles, inquiries, analytics, s
 
 For the Node edition on traditional hosting, use a host with a persistent filesystem, HTTPS, a reverse proxy, a private database, secure cookies and backups. Ephemeral serverless filesystems cannot safely hold the SQLite file.
 
+### Netlify deployment (free-plan-compatible)
+
+The Netlify edition shares the same API and browser interface, with PostgreSQL persistence. The adapter passed an integration test against a real embedded PostgreSQL engine; public provider deployment still needs verification.
+
+1. Create a new project on Netlify from this repository only. Verify the team's active plan is Free with a hard credit limit. Do not enable auto-recharge or upgrade.
+2. Build using the checked-in `netlify.toml` (publish directory `public`; functions directory `netlify/functions`). The dependency `@netlify/database` enables automatic database provisioning and SQL migrations.
+3. In project environment variables, set a strong randomized `ADMIN_PASSWORD` of at least 24 characters, scoped to functions. Never commit it.
+4. Deploy. Check `/api/health`, `/landing`, dashboard sign-in, article creation, widget query, inquiry capture, CSV and logout. Add example articles only through authenticated admin or on a disposable test database.
+5. Monitor usage. The Free plan has a monthly credit hard cap, so availability can pause when credits run out. See [Netlify credit plans](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) and [database limits](https://docs.netlify.com/build/data-and-storage/netlify-database/billing-and-usage/).
+
 ### Test suite
 
 ```bash
+npm ci
 npm test
 ```
 
@@ -74,12 +85,13 @@ D1 local integration: install Wrangler, apply migrations with `--local`, set a u
 
 - 10 Node API and persistence tests passed, including article CRUD, answer matching, inquiry status, CSV formula protection, authentication, malformed and oversized requests, cross-origin protection, login throttling and restart persistence.
 - Chromium automated end-to-end flow passed, including wrong-password rejection, login, article creation, widget answers, inquiry capture, status, export, reload, mobile viewport and logout.
+- PostgreSQL integration test passed with 11/11 total automated tests, including schema migration, article CRUD, widget matching, customer inquiries, status, session logout, origin and rate limit checks.
 - Local D1 integration smoke flow passed for assets, sitemap, auth, article CRUD, matching, contact, status, CSV, dashboard, cross-origin rejection and logout.
 - Demo recording shows the real local interface, not a UI mockup. No real customer information was used.
 
 ### Limitations and operational considerations
 
-This is a tested single-workspace preview, not a certified or bug-free product. Keyword matching can miss paraphrases and does not generate answers. Browser testing to date covers Chromium; Safari, Firefox and assistive-technology testing remain. No multi-tenant accounts or staff roles. Node sessions and rate limits are process-local; D1 mode persists them. Configure reliable backups, limits, a strong admin password, privacy disclosures, data retention and deletion procedures before handling real customer information. Review the security and provider quotas for your use case. The public widget is accessible without an account.
+This is a tested single-workspace preview, not a certified or bug-free product. Keyword matching can miss paraphrases and does not generate answers. Browser testing to date covers Chromium; Safari, Firefox and assistive-technology testing remain. No multi-tenant accounts or staff roles. Node sessions and rate limits are process-local; D1 and Netlify/PostgreSQL persist them. Configure reliable backups, limits, a strong admin password, privacy disclosures, data retention and deletion procedures before handling real customer information. Review the security and provider quotas for your use case. The public widget is accessible without an account.
 
 ### Ownership and commercial inquiries
 

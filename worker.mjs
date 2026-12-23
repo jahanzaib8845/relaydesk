@@ -18,7 +18,7 @@ async function route(req,env){const url=new URL(req.url),p=url.pathname,m=req.me
  if(!p.startsWith('/api/')){const asset=await env.ASSETS.fetch(req);const res=new Response(asset.body,asset);for(const [k,v] of Object.entries(baseHeaders))res.headers.set(k,v);res.headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors "+(p==='/widget.html'||p==='/widget'?'*':"'none'"));return res;}
  if(p==='/api/health'&&m==='GET'){await first('SELECT 1');return json(200,{ok:true});}
  const invalidOrigin=()=>req.headers.get('sec-fetch-site')==='cross-site'||(req.headers.has('origin')&&req.headers.get('origin')!==url.origin);
- async function limit(key,max){const now=Math.floor(Date.now()/60000),ip=req.headers.get('CF-Connecting-IP')||'local';const k=key+':'+hex(await digest(ip));const r=await first('INSERT INTO rate_limits(key,window,count) VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN window=excluded.window THEN count+1 ELSE 1 END,window=excluded.window RETURNING count',k,now);return r.count<=max;}
+ async function limit(key,max){const now=Math.floor(Date.now()/60000),ip=env.CLIENT_IP||req.headers.get('CF-Connecting-IP')||'local';const k=key+':'+hex(await digest(ip));const r=await first('INSERT INTO rate_limits(key,window,count) VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN window=excluded.window THEN count+1 ELSE 1 END,window=excluded.window RETURNING count',k,now);return r.count<=max;}
  if(p==='/api/login'&&m==='POST'){
   if(invalidOrigin())return fail(403,'Invalid origin.');
   if(!env.ADMIN_PASSWORD||env.ADMIN_PASSWORD.length<24)return fail(503,'Workspace is not configured.');

@@ -1,6 +1,6 @@
 {
   "name": "relaydesk",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Self-hosted customer support workspace and website widget",
   "type": "module",
@@ -9,6 +9,14 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "build:netlify": "node --check netlify/functions/relaydesk.mjs"
+  },
+  "dependencies": {
+    "@netlify/database": "^2.0.6",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17"
   }
 }
