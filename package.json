@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test test/*.test.mjs",
-    "build:netlify": "node --check netlify/functions/relaydesk.mjs"
+    "build:netlify": "node scripts/build-netlify.mjs"
   },
   "dependencies": {
     "@netlify/database": "^2.0.6",
