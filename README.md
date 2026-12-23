@@ -4,7 +4,7 @@ RelayDesk is a self-hosted customer-support workspace for small businesses and w
 
 ## Release 0.2.1 — tested preview
 
-**[Watch the 32-second product walkthrough](docs/relaydesk-demo.mp4)** — recorded from the running application with fictional customer data.
+**[Live product preview](https://relaydesk-jahanzaib.netlify.app/landing)** · **[Try the support widget](https://relaydesk-jahanzaib.netlify.app/widget)** · **[Watch the 32-second product walkthrough](docs/relaydesk-demo.mp4)** — recorded from the running application with fictional customer data.
 
 ### Features
 
@@ -54,12 +54,12 @@ For the Node edition on traditional hosting, use a host with a persistent filesy
 
 ### Netlify deployment (free-plan-compatible)
 
-The Netlify edition shares the same API and browser interface, with PostgreSQL persistence. The adapter passed an integration test against a real embedded PostgreSQL engine; public provider deployment still needs verification.
+The Netlify edition shares the same API and browser interface, with PostgreSQL persistence. The adapter passed an integration test against a real embedded PostgreSQL engine; the public Netlify preview has been deployed and its database health, knowledge-base matching and test inquiry submission verified. Administrator setup and full authenticated live testing remain.
 
 1. Create a new project on Netlify from this repository only. Verify the team's active plan is Free with a hard credit limit. Do not enable auto-recharge or upgrade.
 2. Build using the checked-in `netlify.toml` (publish directory `public`; functions directory `netlify/functions`). The dependency `@netlify/database` enables automatic database provisioning and SQL migrations.
-3. In project environment variables, set a strong randomized `ADMIN_PASSWORD` of at least 24 characters, scoped to functions. Never commit it.
-4. Deploy. Check `/api/health`, `/landing`, dashboard sign-in, article creation, widget query, inquiry capture, CSV and logout. Add example articles only through authenticated admin or on a disposable test database.
+3. In project environment variables, set a strong randomized `ADMIN_PASSWORD` of at least 24 characters (use function scope when supported by your plan). Never commit it.
+4. Deploy. Check `/api/health`, `/landing`, dashboard sign-in, article creation, widget query, inquiry capture, CSV and logout. The example migration adds sample help articles on a new database; replace these with your actual help content after sign-in.
 5. Monitor usage. The Free plan has a monthly credit hard cap, so availability can pause when credits run out. See [Netlify credit plans](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) and [database limits](https://docs.netlify.com/build/data-and-storage/netlify-database/billing-and-usage/).
 
 ### Test suite
@@ -86,6 +86,7 @@ D1 local integration: install Wrangler, apply migrations with `--local`, set a u
 - 10 Node API and persistence tests passed, including article CRUD, answer matching, inquiry status, CSV formula protection, authentication, malformed and oversized requests, cross-origin protection, login throttling and restart persistence.
 - Chromium automated end-to-end flow passed, including wrong-password rejection, login, article creation, widget answers, inquiry capture, status, export, reload, mobile viewport and logout.
 - PostgreSQL integration test passed with 11/11 total automated tests, including schema migration, article CRUD, widget matching, customer inquiries, status, session logout, origin and rate limit checks.
+- Live Netlify HTTPS checks passed: landing, database health, actual widget answer and fictional inquiry submission, canonical URL, XML sitemap, robots.txt.
 - Local D1 integration smoke flow passed for assets, sitemap, auth, article CRUD, matching, contact, status, CSV, dashboard, cross-origin rejection and logout.
 - Demo recording shows the real local interface, not a UI mockup. No real customer information was used.
 
