@@ -98,4 +98,4 @@ This is a tested single-workspace preview, not a certified or bug-free product. 
 
 Jahanzaib Ali · jahanzaib8845@gmail.com
 
-Contact for installation, customization and deployment services. The public repository does not by itself grant a commercial redistribution license. Marketplace licensing and support terms will be finalized before paid distribution.
+RelayDesk is available as a one-time purchase for use in the buyer's own business. See the [commercial license](LICENSE.md) for installation, modification and distribution terms. Source code visibility does not grant commercial use or redistribution rights. Installation assistance and additional customization are separate services; contact the owner for a quote.
